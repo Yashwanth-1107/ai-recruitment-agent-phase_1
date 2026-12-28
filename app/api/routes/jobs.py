@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import re
 from uuid import uuid4
 from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -9,6 +10,18 @@ from app.db.mongodb import get_database
 from app.models.job import JobCreate, JobUpdate
 
 router = APIRouter(prefix="/jobs", tags=["Jobs"])
+
+NON_NULLABLE_JOB_FIELDS = {
+    "title",
+    "work_mode",
+    "employment_type",
+    "currency",
+    "description",
+    "must_have_skills",
+    "good_to_have_skills",
+    "openings",
+    "status",
+}
 
 
 def serialize_job(job: dict) -> dict:
@@ -51,11 +64,14 @@ async def list_jobs(
     if status_filter:
         query["status"] = status_filter
     if search:
-        query["$or"] = [
-            {"title": {"$regex": search, "$options": "i"}},
-            {"job_code": {"$regex": search, "$options": "i"}},
-            {"location": {"$regex": search, "$options": "i"}},
-        ]
+        search_term = search.strip()
+        if search_term:
+            escaped_search = re.escape(search_term)
+            query["$or"] = [
+                {"title": {"$regex": escaped_search, "$options": "i"}},
+                {"job_code": {"$regex": escaped_search, "$options": "i"}},
+                {"location": {"$regex": escaped_search, "$options": "i"}},
+            ]
     db = get_database()
     total = await db.jobs.count_documents(query)
     cursor = db.jobs.find(query).sort("created_at", DESCENDING).skip(
@@ -86,6 +102,14 @@ async def update_job(
     changes = payload.model_dump(exclude_unset=True)
     if not changes:
         raise HTTPException(400, "No fields supplied for update")
+    null_required = sorted(
+        field for field in NON_NULLABLE_JOB_FIELDS if field in changes and changes[field] is None
+    )
+    if null_required:
+        raise HTTPException(
+            422,
+            f"Fields cannot be null: {', '.join(null_required)}",
+        )
     current = await get_database().jobs.find_one({"_id": ObjectId(job_id)})
     if not current:
         raise HTTPException(404, "Job not found")

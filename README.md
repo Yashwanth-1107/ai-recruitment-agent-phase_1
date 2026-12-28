@@ -56,7 +56,7 @@ Open:
 ## 6. First API workflow
 1. `POST /api/v1/auth/login` with email and password.
 2. Copy `access_token`.
-3. Click **Authorize** in Swagger and enter the token as `Bearer <token>` if prompted.
+3. Click **Authorize** in Swagger and paste the raw `access_token` value (do not include the `Bearer ` prefix; Swagger adds it automatically).
 4. `POST /api/v1/auth/users` to create HR Manager / Recruiter accounts (admin only).
 5. `POST /api/v1/jobs` to create a job.
 6. `GET /api/v1/jobs` to list jobs.
