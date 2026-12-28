@@ -33,6 +33,15 @@ app.include_router(auth.router, prefix=settings.api_v1_prefix)
 app.include_router(jobs.router, prefix=settings.api_v1_prefix)
 
 
+@app.get("/", tags=["Health"])
+async def root():
+    return {
+        "message": "AI Recruitment Agent API is running",
+        "docs": "/docs",
+        "status": "healthy",
+    }
+
+
 @app.get("/health", tags=["Health"])
 async def health():
     return {"status": "ok", "service": settings.app_name}

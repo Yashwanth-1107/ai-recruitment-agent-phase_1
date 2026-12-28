@@ -7,7 +7,7 @@ from pymongo import DESCENDING
 
 from app.api.deps import get_current_user, require_roles
 from app.db.mongodb import get_database
-from app.models.job import JobCreate, JobUpdate
+from app.models.job import JobCreate, JobStatus, JobUpdate
 
 router = APIRouter(prefix="/jobs", tags=["Jobs"])
 
@@ -54,7 +54,7 @@ async def create_job(payload: JobCreate, user=Depends(get_current_user)):
 
 @router.get("")
 async def list_jobs(
-    status_filter: str | None = Query(default=None, alias="status"),
+    status_filter: JobStatus | None = Query(default=None, alias="status"),
     search: str | None = Query(default=None, max_length=100),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),

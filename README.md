@@ -91,13 +91,21 @@ Example create-job body:
 - `hr_manager`: view users, create jobs, view jobs, update/archive jobs.
 - `recruiter`: create and view jobs; cannot update/archive jobs or create users.
 
+## Live deployment
+- API Base URL: https://ai-recruitment-agent-api-pup7.onrender.com
+- Swagger Docs: https://ai-recruitment-agent-api-pup7.onrender.com/docs
+- Health Check: https://ai-recruitment-agent-api-pup7.onrender.com/health
+- OpenAPI Schema: https://ai-recruitment-agent-api-pup7.onrender.com/openapi.json
+
 ## API routes
+- `GET /` (API status and docs link)
+- `GET /health`
 - `POST /api/v1/auth/login`
 - `GET /api/v1/auth/me`
 - `POST /api/v1/auth/users` (admin)
 - `GET /api/v1/auth/users` (admin, HR manager)
 - `POST /api/v1/jobs`
-- `GET /api/v1/jobs`
+- `GET /api/v1/jobs` (`status` validated against `draft`, `open`, `on_hold`, `closed`, `archived`)
 - `GET /api/v1/jobs/{job_id}`
 - `PATCH /api/v1/jobs/{job_id}` (admin, HR manager)
 - `POST /api/v1/jobs/{job_id}/archive` (admin, HR manager)
